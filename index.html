@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ストップウォッチチャレンジ</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+        html,body{
+            padding:0;
+            margin:0;
+            background:#000;
+            width:100vw;
+            height:100vh;
+            user-select: none;
+            cursor:grab;
+            font-family:sans-serif;
+        }
+        body{
+            background-image: radial-gradient(#fff2 2px, transparent 2px);
+            background-size: 40px 40px;
+            transition:all 0.1s ease;
+        }
+        body:active{
+            background:#555;
+            cursor:grabbing;
+        }
+        #stopcenter{
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-size: 18cqw;
+            font-family: "Space Mono", monospace;
+            font-weight: 700;
+            font-style: normal;
+            color:#00ff00;
+            text-shadow:0 0 16cqw #00ff00,0 0 14cqw #00ff00,0 0 12cqw #00ff00,0 0 10cqw #00ff00,0 0 8cqw #00ff00;
+            transition:all 0.1s ease;
+        }
+        #reset{
+            background:transparent;
+            border:none;
+            position:absolute;
+            bottom:40px;
+            right:40px;
+            color:#fff;
+            cursor:pointer;
+            padding:20px;
+            border-radius:20px;
+            width:50px;
+            height:50px;
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            transition:all 0.1s ease;
+            backdrop-filter: blur(5px) saturate(180%);
+            transform: scale(1);
+            border:2px solid #fff1;
+        }
+        #reset:hover{
+            background:#fff3;
+            transform: scale(1.2);
+        }
+        #reset:active{
+            background:#fff5;
+            transform: scale(1);
+        }
+        #reset *{
+            font-size:40px;
+        }
+        #settings{
+            background:transparent;
+            border:none;
+            position:absolute;
+            bottom:40px;
+            left:40px;
+            color:#fff;
+            cursor:pointer;
+            padding:20px;
+            border-radius:20px;
+            width:50px;
+            height:50px;
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            transition:all 0.1s ease;
+            backdrop-filter: blur(2px) saturate(180%);
+            transform: scale(1);
+            border:2px solid #fff1;
+        }
+        #settings:hover{
+            background:#fff3;
+            transform: scale(1.2);
+        }
+        #settings:active{
+            background:#fff5;
+            transform: scale(1);
+        }
+        #settings *{
+            font-size:40px;
+        }
+        .btn{
+            position:relative;
+        }
+        .btn::before{
+            content: '';
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 10px;
+            background:transparent;
+            backdrop-filter: blur(2px) saturate(180%);
+            color: #fff;
+            border-radius: 0.5rem;
+            white-space: nowrap;
+            font-size: 1rem;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.1s ease-in-out;
+            font-weight:normal;
+            border:2px solid #fff1;
+        }
+        .btn:hover::before{
+            visibility: visible;
+            opacity: 1;
+        }
+        #reset::before{
+            content:'リセット';
+        }
+        #settings::before{
+            content:'設定';
+        }
+        dialog{
+            cursor:default;
+            background:transparent;
+            color:#fff;
+            border:none;
+            border-radius:30px;
+            backdrop-filter: blur(20px) saturate(180%);
+            width:calc(100% - 100px);
+            height:calc(100% - 100px);
+            padding:1rem;
+        }
+        dialog:-internal-dialog-in-top-layer::backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        dialog>div{
+            display:flex;
+            flex-direction: column;
+        }
+        .dheader{
+            display:flex;
+            margin:0;
+            padding:0;
+            font-size:1.2rem;
+            border-bottom:3px solid #fff3;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom:1rem;
+        }
+        .dheader>h1{
+            margin:0;
+            padding:0;
+            font-size:1.5rem;
+        }
+        .dheader>button{
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            background:none;
+            border:none;
+            color:#fff;
+            cursor:pointer;
+            user-select:none;
+            font-size:1.6rem;
+            border-radius:99px;
+            padding:0;
+            width:2.3rem;
+            height:2.3rem;
+            border:3px solid #fff1;
+            backdrop-filter: blur(20px) saturate(180%);
+            transition:all 0.1s ease;
+        }
+        .dheader>button:hover{
+            border:3px solid #fff3;
+        }
+        .dheader>button *{
+            font-size:1.6rem;
+        }
+        .clr-field>button{
+            border-radius:0.5rem;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            width:40px !important;
+            height:40px !important;
+        }
+        input{
+            border:3px solid #fff1;
+            color:#fff;
+            backdrop-filter: blur(100px) saturate(180%);
+            background:transparent;
+            padding:0.5rem;
+            border-radius:0.5rem;
+            font-size:1rem;
+        }
+        .form{
+            padding:1rem;
+        }
+        .form input{
+            margin-right:1rem;
+        }
+        .menu{
+            margin-top:0.5rem;
+            border-bottom:3px solid #fff2;
+        }
+        .menu button{
+            background:none;
+            border:none;
+            color:#fff;
+            padding:0.5rem;
+            font-size:1rem;
+            padding-inline:0.75rem;
+            cursor:pointer;
+            transition:all 0.2s ease;
+            border-bottom:3px solid transparent;
+        }
+        .menu button.selected{
+            background:#00ff0033;
+            color:#00ff00;
+            border-bottom:3px solid #00ff00;
+        }
+        a{
+            color:#00ff00;
+            text-decoration: underline;
+        }
+        a:hover{
+            text-decoration: none;
+        }
+    </style>
+    <style id="textcolorstyle">
+        #stopcenter{
+            color:#00ff00;
+            text-shadow:0 0 16cqw #00ff00,0 0 14cqw #00ff00,0 0 12cqw #00ff00,0 0 10cqw #00ff00,0 0 8cqw #00ff00;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@latest/dist/coloris.min.css"/>
+    <script src="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@latest/dist/coloris.min.js"></script>
+</head>
+<body>
+    <div id="stopcenter">
+        <span id="stopwatch">00:00.00</span>
+    </div>
+    <button id="settings" class="btn"><span class="material-symbols-rounded">settings</span></button>
+    <button id="reset" class="btn"><span class="material-symbols-rounded">refresh</span></button>
+    <dialog id="settingsdialog">
+        <div>
+            <div class="dheader"><h1>設定</h1><button id="settingsclose"><span class="material-symbols-rounded">close</span></button></div>
+            <div>
+                <div class="menu">
+                    <button id="ssettings" class="selected">設定</button>
+                    <button id="scredits">クレジット</button>
+                </div>
+                <div id="sdocs">
+                    <div class="form" id="sdocs-settings">
+                        <label>テキストカラー<input type="text" data-coloris id="textcolor" value="#00ff00" style="margin-left:1rem"></label>
+                    </div>
+                    <div id="sdocs-credits" style="display:none;">
+                        <ul>
+                            <li>カラーピッカー: <a href="https://coloris.js.org/" target="_blank" rel="noopener noreferrer">Coloris.js</a></li>
+                        </ul>
+                        <p>Created by <a href="https://github.com/GrapePan" target="_blank" rel="noopener noreferrer">GrapePan (ぶどうフライパン)</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <script>
+        let now="wait";
+        let timer;
+        let start=0;
+        let elapsed=0;
+        let textcolor="#00ff00";
+        const ptc=localStorage.getItem('pause-textcolor');
+        const stopwatchtext=document.querySelector("#stopwatch");
+        const btn=document.querySelector("#stopcenter");
+        const reset=document.querySelector("#reset");
+        const settings=document.querySelector("#settings");
+        const sdialog=document.querySelector("#settingsdialog");
+        const sdialogclose=document.querySelector("#settingsclose");
+        const textcolorstyle=document.querySelector("#textcolorstyle");
+        const textcolorchoose=document.querySelector("#textcolor");
+        //menu
+            //menuButton
+                const ssettings=document.querySelector("#ssettings");
+                const scredits=document.querySelector("#scredits");
+            //docs
+                const sdocs=document.querySelector("#sdocs");
+                const sdocssettings=document.querySelector("#sdocs-settings");
+                const sdocscredits=document.querySelector("#sdocs-credits");
+        if(ptc!==null){
+            textcolor=ptc;
+            textcolorchoose.value=ptc;
+            textcolorstyle.innerHTML=`
+                #stopcenter{
+                    color:${ptc};
+                    text-shadow:0 0 16cqw ${ptc},0 0 14cqw ${ptc},0 0 12cqw ${ptc},0 0 10cqw ${ptc},0 0 8cqw ${ptc};
+                }
+            `;
+        }
+        function time(){
+            const current = Date.now() - start + elapsed;
+            const loopTime = current % 6000000;
+            const ms = Math.floor((loopTime % 1000) / 10);
+            const s = Math.floor((loopTime / 1000) % 60);
+            const m = Math.floor(loopTime / (1000 * 60));
+            const format = (num) => String(num).padStart(2, '0');
+            stopwatchtext.textContent = `${format(m)}:${format(s)}.${format(ms)}`;
+        }
+        btn.addEventListener("click",()=>{
+            if(now=="wait"){
+                now="count";
+                start = Date.now();
+                timer=setInterval(time,0);
+            }else{
+                now="wait";
+                clearInterval(timer);
+                elapsed += Date.now() - start;
+            }
+        })
+        window.addEventListener('keydown', (event) => {
+            if (event.code === 'Space' || event.key === ' ') {
+                if(now=="wait"){
+                    now="count";
+                    start = Date.now();
+                    timer=setInterval(time,0);
+                }else{
+                    now="wait";
+                    clearInterval(timer);
+                    elapsed += Date.now() - start;
+                }
+            }
+        });
+        reset.addEventListener("click",()=>{
+            now="wait";
+            clearInterval(timer);
+            stopwatchtext.textContent="00:00.00";
+            start = 0;
+            elapsed = 0;
+        })
+        settings.addEventListener("click",()=>{
+            sdialog.showModal();
+        })
+        sdialogclose.addEventListener("click",()=>{
+            sdialog.close();
+        })
+        Coloris({
+            el: '#textcolor',
+            theme: 'polaroid',
+            alpha:false,
+            parent: '#settingsdialog',
+            onChange:(color)=>{
+                textcolorstyle.innerHTML=`
+        #stopcenter{
+            color:${color};
+            text-shadow:0 0 16cqw ${color},0 0 14cqw ${color},0 0 12cqw ${color},0 0 10cqw ${color},0 0 8cqw ${color};
+        }
+`;
+                localStorage.setItem('pause-textcolor', color);
+            }
+        });
+        //menuprogram
+        ssettings.addEventListener("click",()=>{
+            sdocscredits.style.display="none";
+            sdocssettings.style.display="block";
+            ssettings.classList.add("selected");
+            scredits.classList.remove("selected");
+        })
+        scredits.addEventListener("click",()=>{
+            sdocscredits.style.display="block";
+            sdocssettings.style.display="none";
+            ssettings.classList.remove("selected");
+            scredits.classList.add("selected");
+        })
+    </script>
+</body>
+</html>
