@@ -1,6 +1,8 @@
 # stopwatch-challenge
 ストップウォッチチャレンジ
 
+[試す](https://grapepan.github.io/stopwatch-challenge/)
+
 ## クレジット
 - [Coloris.js](https://coloris.js.org/) - MIT License
 - [Material Symbols](https://fonts.google.com/icons) - Apache License 2.0
